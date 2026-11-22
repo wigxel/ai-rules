@@ -36,7 +36,27 @@ round — until nothing is silently assumed.
 `grilling` ends only when the user confirms shared understanding. That
 confirmation is the gate: no bead until they say so.
 
-## 3. Ask about the label, then create
+## 3. Draw the boundaries
+
+Every quantity and behavior in the feature has a limit unless the user
+stated one. Take each from the settled requirements and name its boundary:
+
+- **Count** — page size, max/min items, caps (e.g. minimum items on the
+  initial page).
+- **Trigger** — when it kicks in (e.g. an animation starts when the
+  element enters the viewport).
+- **Cutoff** — where it stops applying: max depth, expiry, scope edge.
+
+One line each, `quantity → limit`. If the user never stated one, propose
+a sensible default and get a yes/no — never leave a quantity unbounded.
+If the behavior is not a number ("move A to B"), the boundary is its
+scope edge: what else in the system the move must not disturb.
+
+Record the confirmed limits in the bead description as a `Limits:` list,
+one line per boundary. A limit only doubles as an acceptance criterion if
+the user named it as how success is checked.
+
+## 4. Ask about the label, then create
 
 Once requirements are settled, ask the user one question:
 
@@ -46,7 +66,7 @@ Once requirements are settled, ask the user one question:
 Recommended: yes. If yes, create with the label; if no, create without it:
 
 ```bash
-bd create "<title>" --type feature --label waiting-on-user
+bd create "<title>" --type feature --labels waiting-on-user
 # or, label declined:
 bd create "<title>" --type feature
 ```
@@ -54,11 +74,14 @@ bd create "<title>" --type feature
 - `<title>` — one line distilled from the grilled requirements.
 - Description — the settled requirements, verbatim enough that a future
   session can implement without re-interviewing the user. The distilled
-  decisions, not the question transcript.
+  decisions, not the question transcript. Pass long descriptions with
+  `--body-file -` (stdin) instead of `-d`.
+- Acceptance — pass the grilling's "how success is verified" answer via
+  `--acceptance`; omit if it never came up.
 - Priority — only set it if the user stated one during grilling; never invent
   one.
 
-## 4. Link it
+## 5. Link it
 
 Show every open issue in one flat list — epics and regular tasks together,
 each with its id and title:
