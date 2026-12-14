@@ -1,6 +1,6 @@
 ---
 name: add-feature
-description: Turn a feature request into a beads issue — grill the requirements, then create the bead with an optional waiting-on-user label and wire dependencies. Use when the user asks to add a feature, create a bead for a feature, or invokes /add-feature.
+description: Turn a feature request into a beads issue — grill the requirements, then create the bead with the right label (ready-for-work, waiting-on-user, or e2e-testing) and wire dependencies. Use when the user asks to add a feature, create a bead for a feature, or invokes /add-feature.
 triggers:
   - phrase: "/add-feature"
   - phrase: "add a feature"
@@ -58,18 +58,23 @@ the user named it as how success is checked.
 
 ## 4. Ask about the label, then create
 
-Once requirements are settled, ask the user one question:
+Once requirements are settled, ask which label it carries:
 
-> Tag it `waiting-on-user`? (the repo convention — it means planned and
-> waiting on you to green-light)
-
-Recommended: yes. If yes, create with the label; if no, create without it:
+- `ready-for-work` — the default; the drain can pick it now.
+- `waiting-on-user` — planned, waiting on the owner to green-light.
+- `e2e-testing` — a test task; it also keeps `ready-for-work` so the test
+  drain can pick it.
 
 ```bash
-bd create "<title>" --type feature --labels waiting-on-user
-# or, label declined:
-bd create "<title>" --type feature
+bd create "<title>" --type feature --labels ready-for-work
+bd create "<title>" --type feature --labels waiting-on-user     # parked
+bd create "<title>" --type task --labels e2e-testing,ready-for-work  # test task
 ```
+
+A test task's description opens with a `Runner:` line (which runner, where it
+runs, which deployment) and ends with the process: write the test, run it,
+validate, fix the test until it passes, then end. Only testIDs may change in
+the app to make a test pass.
 
 - `<title>` — one line distilled from the grilled requirements.
 - Description — the settled requirements, verbatim enough that a future
@@ -87,8 +92,11 @@ Show every open issue in one flat list — epics and regular tasks together,
 each with its id and title:
 
 ```bash
-bd list --status open
+bd list --status open,in_progress -n 0
 ```
+
+`--limit 0` lifts the 50-row default; `in_progress` matters because a bead
+already being worked still needs to appear.
 
 Then ask: "which of these should the new bead depend on? (pick any, or
 none)". Never pre-select, recommend, or choose one yourself — list, ask, wait.
