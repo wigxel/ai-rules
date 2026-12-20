@@ -56,9 +56,28 @@ Record the confirmed limits in the bead description as a `Limits:` list,
 one line per boundary. A limit only doubles as an acceptance criterion if
 the user named it as how success is checked.
 
-## 4. Ask about the label, then create
+## 4. Ask about the parent
 
-Once requirements are settled, ask which label it carries:
+Before asking for the label, show every open issue in one flat list — epics
+and regular tasks together, each with its id and title:
+
+```bash
+bd list --status open,in_progress -n 0
+```
+
+`--limit 0` lifts the 50-row default; `in_progress` matters because a bead
+already being worked still needs to appear.
+
+Then ask: "which of these should the new bead's parent be? (pick an epic, or
+none)". Never pre-select, recommend, or choose one yourself — list, ask, wait.
+
+Only epics can be parents; regular tasks are dependencies, asked after the
+bead is created. Remember the picked parent for the create step.
+
+## 5. Ask about the label, then create
+
+Once requirements and the parent decision are settled, ask which label it
+carries:
 
 - `ready-for-work` — the default; the drain can pick it now.
 - `waiting-on-user` — planned, waiting on the owner to green-light.
@@ -86,20 +105,17 @@ the app to make a test pass.
 - Priority — only set it if the user stated one during grilling; never invent
   one.
 
-## 5. Link it
-
-Show every open issue in one flat list — epics and regular tasks together,
-each with its id and title:
+After creating the bead, wire the chosen parent if one was picked:
 
 ```bash
-bd list --status open,in_progress -n 0
+bd update <new-bead> --parent <picked-id>
 ```
 
-`--limit 0` lifts the 50-row default; `in_progress` matters because a bead
-already being worked still needs to appear.
+## 6. Link dependencies
 
-Then ask: "which of these should the new bead depend on? (pick any, or
-none)". Never pre-select, recommend, or choose one yourself — list, ask, wait.
+Ask which of the open tasks the new bead should depend on: "which of these
+should the new bead depend on? (pick any, or none)". Never pre-select,
+recommend, or choose one yourself — list, ask, wait.
 
 For each picked task, verify the arrow direction once with `bd dep --help`
 (conventions drift between bd versions) and wire it:
@@ -108,8 +124,8 @@ For each picked task, verify the arrow direction once with `bd dep --help`
 bd dep add <new-bead> <picked-id>   # new depends on picked
 ```
 
-If a picked issue is an epic, wire it as the parent instead — epics don't
-block:
+Epics don't block; if the user picks an epic here, update the bead's parent
+instead:
 
 ```bash
 bd update <new-bead> --parent <epic-id>
